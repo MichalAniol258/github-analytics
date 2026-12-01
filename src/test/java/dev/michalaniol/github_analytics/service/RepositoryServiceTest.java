@@ -12,6 +12,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,6 +34,53 @@ class RepositoryServiceTest {
 
     @InjectMocks
     private RepositoryService repositoryService;
+
+    @Test
+    void shouldGetRepositories() {
+        RepositoryEntity repo1 = new RepositoryEntity(
+                123L,
+                "spring-projects",
+                "spring-boot",
+                "spring-projects/spring-boot",
+                "Spring Boot",
+                "Java"
+        );
+
+        RepositoryEntity repo2 = new RepositoryEntity(
+                456L,
+                "spring-projects",
+                "spring-security",
+                "spring-projects/spring-security",
+                "Spring Security",
+                "Java"
+        );
+
+        List<RepositoryEntity> expectedRepositories = List.of(repo1, repo2);
+
+        when(repositoryJpaRepository.findAll()).thenReturn(expectedRepositories);
+
+        List<RepositoryEntity> result = repositoryService.getAllRepositories();
+
+        assertThat(result).hasSize(2);
+        assertThat(result).containsExactly(repo1, repo2);
+
+        verify(repositoryJpaRepository).findAll();
+
+
+    }
+
+    @Test
+    void shouldGetEmptyList() {
+        List<RepositoryEntity> response = List.of();
+
+        when(repositoryJpaRepository.findAll()).thenReturn(response);
+
+        List<RepositoryEntity> result = repositoryService.getAllRepositories();
+
+        assertThat(result).isEmpty();
+
+        verify(repositoryJpaRepository).findAll();
+    }
 
     @Test
     void shouldSaveNewRepositoryAndSnapshotWhenRepositoryDoesNotExist() {
