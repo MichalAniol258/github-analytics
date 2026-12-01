@@ -9,6 +9,8 @@ import dev.michalaniol.github_analytics.repository.RepositorySnapshotJpaReposito
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class RepositoryService {
     private final GitHubClient gitHubClient;
@@ -49,5 +51,10 @@ public class RepositoryService {
                 response.subscribersCount()
         );
         return snapshotJpaRepository.save(snapshot);
+    }
+
+    @Transactional(readOnly = true)
+    public List<RepositoryEntity> getAllRepositories() {
+        return repositoryJpaRepository.findAll();
     }
 }
