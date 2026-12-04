@@ -61,7 +61,7 @@ class GitHubApiClientTest {
         assertThat(response.stargazersCount()).isEqualTo(75000);
         assertThat(response.forksCount()).isEqualTo(40500);
         assertThat(response.openIssuesCount()).isEqualTo(450);
-        assertThat(response.subscribersCount()).isEqualTo(3300);
+        assertThat(response.watchersCount()).isEqualTo(3300);
 
         mockServer.verify();
     }

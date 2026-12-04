@@ -48,7 +48,7 @@ public class RepositoryService {
                 response.stargazersCount(),
                 response.forksCount(),
                 response.openIssuesCount(),
-                response.subscribersCount()
+                response.watchersCount()
         );
         return snapshotJpaRepository.save(snapshot);
     }

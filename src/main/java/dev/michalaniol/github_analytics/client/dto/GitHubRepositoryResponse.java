@@ -12,7 +12,7 @@ public record GitHubRepositoryResponse(
         @JsonProperty("stargazers_count") int stargazersCount,
         @JsonProperty("forks_count") int forksCount,
         @JsonProperty("open_issues_count") int openIssuesCount,
-        @JsonProperty("subscribers_count") int subscribersCount
+        @JsonProperty("subscribers_count") int watchersCount
         ) {
 
     public record Owner(String login) {}
