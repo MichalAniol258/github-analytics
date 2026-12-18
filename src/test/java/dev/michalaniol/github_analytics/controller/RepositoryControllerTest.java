@@ -1,5 +1,6 @@
 package dev.michalaniol.github_analytics.controller;
 
+import dev.michalaniol.github_analytics.controller.dto.SnapshotResponse;
 import dev.michalaniol.github_analytics.entity.RepositoryEntity;
 import dev.michalaniol.github_analytics.entity.RepositorySnapshotEntity;
 import dev.michalaniol.github_analytics.service.RepositoryService;
@@ -23,6 +24,28 @@ class RepositoryControllerTest {
     private MockMvc mockMvc;
     @MockitoBean
     private RepositoryService repositoryService;
+
+    @Test
+    void shouldReturnRepositorySnapshots() throws Exception {
+        RepositoryEntity repo = new RepositoryEntity(
+                6296790L, "spring-projects", "spring-boot",
+                "spring-projects/spring-boot", "Spring Boot", "Java"
+        );
+
+        RepositorySnapshotEntity snapshot1 = new RepositorySnapshotEntity(repo, 76000, 40500, 510, 3100);
+        RepositorySnapshotEntity snapshot2 = new RepositorySnapshotEntity(repo, 75000, 40000, 500, 3000);
+
+        when(repositoryService.getRepositorySnapshots("spring-projects", "spring-boot"))
+                .thenReturn(List.of(snapshot1, snapshot2));
+        mockMvc.perform(get("/api/repositories/spring-projects/spring-boot/snapshots"))
+                .andExpectAll(
+                        status().isOk(),
+                        jsonPath("$.length()").value(2),
+                        jsonPath("$[0].repositoryFullName").value("spring-projects/spring-boot"),
+                        jsonPath("$[0].starsCount").value(76000),
+                        jsonPath("$[1].starsCount").value(75000)
+                );
+    }
 
     @Test
     void shouldCreateRepo() throws Exception {

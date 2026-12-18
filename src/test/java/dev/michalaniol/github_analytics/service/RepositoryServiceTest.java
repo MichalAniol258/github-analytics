@@ -16,10 +16,10 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class RepositoryServiceTest {
@@ -32,8 +32,43 @@ class RepositoryServiceTest {
     @Mock
     private RepositorySnapshotJpaRepository repositorySnapshotJpaRepository;
 
+
     @InjectMocks
     private RepositoryService repositoryService;
+
+    @Test
+    void shouldReturnSnapshotsForTrackedRepository() {
+        RepositoryEntity repo = new RepositoryEntity(
+                6296790L, "spring-projects", "spring-boot",
+                "spring-projects/spring-boot", "Spring Boot", "Java"
+        );
+
+        RepositorySnapshotEntity snapshot1 = new RepositorySnapshotEntity(repo, 76000, 40500, 510, 3100);
+        RepositorySnapshotEntity snapshot2 = new RepositorySnapshotEntity(repo, 75000, 40000, 500, 3000);
+
+        when(repositoryJpaRepository.findByFullName("spring-projects/spring-boot"))
+                .thenReturn(Optional.of(repo));
+        when(repositorySnapshotJpaRepository.findByRepositoryIdOrderByCapturedAtDesc(repo.getId()))
+                .thenReturn(List.of(snapshot1, snapshot2));
+
+        List<RepositorySnapshotEntity> result = repositoryService.getRepositorySnapshots("spring-projects","spring-boot");
+        assertEquals(2, result.size());
+        assertEquals(76000, result.get(0).getStarsCount());
+        assertEquals(75000, result.get(1).getStarsCount())  ;
+    }
+
+    @Test
+    void shouldThrowExceptionWhenRepositoryNotFound() {
+        when(repositoryJpaRepository.findByFullName("unknown/repo"))
+                .thenReturn(Optional.empty());
+        RepositoryNotFoundException exception = assertThrows(
+                RepositoryNotFoundException.class,
+                () -> repositoryService.getRepositorySnapshots("unknown", "repo")
+        );
+
+        assertEquals("Repository not found in tracking list: unknown/repo", exception.getMessage());
+        verifyNoInteractions(repositorySnapshotJpaRepository);
+    }
 
     @Test
     void shouldGetRepositories() {

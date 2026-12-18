@@ -27,6 +27,16 @@ public class RepositoryController {
         return SnapshotResponse.from(snapshot);
     }
 
+    @GetMapping("/{owner}/{repo}/snapshots")
+    @ResponseStatus(HttpStatus.OK)
+    public List<SnapshotResponse> getAllRepositorySnapshots(@PathVariable String owner, @PathVariable String repo) {
+        List<RepositorySnapshotEntity> repositorySnapshots = repositoryService.getRepositorySnapshots(owner, repo);
+        return repositorySnapshots.stream()
+                .map(SnapshotResponse::from)
+                .toList();
+    }
+
+
     @GetMapping
     public List<RepositoryResponse> getAllRepositories() {
         List<RepositoryEntity> repository = repositoryService.getAllRepositories();
