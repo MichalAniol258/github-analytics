@@ -1,6 +1,7 @@
 package dev.michalaniol.github_analytics.controller;
 
 import dev.michalaniol.github_analytics.client.GitHubRepositoryNotFoundException;
+import dev.michalaniol.github_analytics.service.RepositoryNotFoundException;
 import dev.michalaniol.github_analytics.controller.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -16,6 +17,17 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(GitHubRepositoryNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleNotFound(GitHubRepositoryNotFoundException ex) {
+        return new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage(),
+                Instant.now()
+        );
+    }
+
+    @ExceptionHandler(RepositoryNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleNotFoundRepositorySnapshot(RepositoryNotFoundException ex) {
         return new ErrorResponse(
                 HttpStatus.NOT_FOUND.value(),
                 "Not Found",

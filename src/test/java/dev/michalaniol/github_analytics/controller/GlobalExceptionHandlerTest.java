@@ -1,6 +1,7 @@
 package dev.michalaniol.github_analytics.controller;
 
 import dev.michalaniol.github_analytics.client.GitHubRepositoryNotFoundException;
+import dev.michalaniol.github_analytics.service.RepositoryNotFoundException;
 import dev.michalaniol.github_analytics.service.RepositoryService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(RepositoryController.class)
-public class RestControllerTest {
+public class GlobalExceptionHandlerTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -38,6 +39,18 @@ public class RestControllerTest {
                 );
     }
 
+    @Test
+    void shouldReturn404WhenTrackedRepositoryNotFound() throws Exception {
+        when(repositoryService.getRepositorySnapshots("unknown", "repo"))
+                .thenThrow(new RepositoryNotFoundException("unknown", "repo"));
+
+        mockMvc.perform(get("/api/repositories/unknown/repo/snapshots"))
+                .andExpectAll(
+                        status().isNotFound(),
+                        jsonPath("$.status").value(404),
+                        jsonPath("$.message").value("Repository not found in tracking list: unknown/repo")
+                );
+    }
     @Test
     void shouldReturn502WhenGitHubApiFails() throws Exception {
         when(repositoryService.trackRepository("spring-projects", "spring-boot"))

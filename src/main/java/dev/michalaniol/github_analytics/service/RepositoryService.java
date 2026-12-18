@@ -57,4 +57,13 @@ public class RepositoryService {
     public List<RepositoryEntity> getAllRepositories() {
         return repositoryJpaRepository.findAll();
     }
+
+    @Transactional(readOnly = true)
+    public List<RepositorySnapshotEntity> getRepositorySnapshots(String owner, String repo) {
+        String fullName = owner + "/" + repo;
+        RepositoryEntity repository = repositoryJpaRepository.findByFullName(fullName)
+                .orElseThrow(() -> new RepositoryNotFoundException(owner, repo));
+
+        return snapshotJpaRepository.findByRepositoryIdOrderByCapturedAtDesc(repository.getId());
+    }
 }
